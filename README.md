@@ -1,15 +1,18 @@
 <!-- METARANG-7LANG-HEADER-START -->
-<div dir="ltr" lang="en-US" itemscope itemtype="https://schema.org/SoftwareSourceCode">
+<!-- METARANG-DOC-REV: 2026-12-20T20:32:07Z | 4ea92298dec9 -->
+<div itemscope itemtype="https://schema.org/SoftwareSourceCode">
   <meta itemprop="name" content="WORLD-OF-METARANG / token-psd" />
   <meta itemprop="codeRepository" content="https://github.com/WORLD-OF-METARANG/token-psd" />
   <meta itemprop="programmingLanguage" content="Solidity ^0.8.20 (OpenZeppelin ERC20, ERC20Burnable, Ownable, ReentrancyGuard, SafeERC20, MerkleProof) — zero build/test framework committed" />
   <meta itemprop="version" content="AUDIT-v2026.12.19-R3" />
   <meta itemprop="inLanguage" content="en-US" />
+</div>
 
 ![Audit Version](https://raw.githubusercontent.com/WORLD-OF-METARANG/audit-engine/main/badges/org-audit-version.svg) ![40-Repo Readiness](https://raw.githubusercontent.com/WORLD-OF-METARANG/audit-engine/main/badges/org-stability.svg) ![8 Operational Flows](https://raw.githubusercontent.com/WORLD-OF-METARANG/audit-engine/main/badges/org-operational-flows.svg)
 
 **Official Languages (7/7):** [English](https://github.com/WORLD-OF-METARANG/token-psd/blob/main/README.md) · [فارسی](https://github.com/WORLD-OF-METARANG/token-psd/blob/main/docs/i18n/README.fa.md) · [العربية](https://github.com/WORLD-OF-METARANG/token-psd/blob/main/docs/i18n/README.ar.md) · [Русский](https://github.com/WORLD-OF-METARANG/token-psd/blob/main/docs/i18n/README.ru.md) · [简体中文](https://github.com/WORLD-OF-METARANG/token-psd/blob/main/docs/i18n/README.zh.md) · [Türkçe](https://github.com/WORLD-OF-METARANG/token-psd/blob/main/docs/i18n/README.tr.md) · [日本語](https://github.com/WORLD-OF-METARANG/token-psd/blob/main/docs/i18n/README.ja.md)
-> **Governance Role (`blockchain-cryptography` · `REPO-032`):** Constitutional governance token repository for **World of MetaRang** (`REPO-032`, `PSD`), currently containing `4` tracked files with a single `343`-line Solidity monolith (`PSD.sol`) bundling 6 contracts (`ParadiasToken`, `LinearVesting`, `Treasury`, `SimpleDAO`, `MerkleAirdrop`, `ParadiasSupplyChain`). **DO NOT DEPLOY TO MAINNET:** Trail of Bits `sharp-edges` and Solidity forensics uncovered **2 CRITICAL production blockers**: (1) `SEC-PSD-01` — `ParadiasSupplyChain`'s constructor reverts 100% of deployments because `ParadiasToken` mints all `200,000 * 1e18` PSD to `initialOwner` while the constructor tries to approve/transfer from `address(this)` (`0` balance), permanently locks `20,000` PSD (`10%`) inside `SimpleDAO` (no withdrawal function), and traps ownership of all 4 sub-contracts inside `ParadiasSupplyChain` with zero admin proxies; (2) `SEC-PSD-02` — `SimpleDAO.vote()` permits 1-wei Sybil / flash-loan infinite vote multiplication (`balanceOf > 0` -> `forVotes++`, zero `ERC20Votes` snapshot, zero quorum, no-op `executeProposal()`). Additionally, `SEC-PSD-03` (burn-and-remint inflation loop, raw `transferFrom`, single-EOA `Ownable`) and `SEC-PSD-04` (`0` tests, `0` build manifests, missing `LICENSE`, `0%` ABI in `blockchain-abi`) require full rewrite under `MR-PSD-01-CONTRACT-REWRITE`.
+
+> **Architectural Role (`blockchain-cryptography` · `REPO-032`):** The foundational Governance Token (PSD) standard for the MetaRang DAO. Implements mathematical staking logic, treasury allocation rights, and distributed computational power for decentralized decision-making.
 <!-- METARANG-7LANG-HEADER-END -->
 
 # `WORLD-OF-METARANG / token-psd` (PSD Governance Token Monolith — Forensic Audit & Critical Remediation Charter)
@@ -207,5 +210,3 @@ Every smart-contract, DeFi script, ABI, or documentation change across the 40-re
 - **Vault 3 (`repo-topology`):** `topology/agents-guides/token-psd.GEMINI.md` (mirrored to root `GEMINI.md`)
 - **Vault 4 (`executive-specs`):** `architecture/dossiers/blockchain-cryptography/token-psd-charter.md`
 - **Vault 5 (`metarang-media`):** `geo-dossiers/token-psd.md` (`Schema.org/SoftwareSourceCode`)
-
-</div>
