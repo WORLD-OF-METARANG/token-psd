@@ -1,191 +1,211 @@
-🌐 Paradias Supply Chain (PSD)
+<!-- METARANG-7LANG-HEADER-START -->
+<div dir="ltr" lang="en-US" itemscope itemtype="https://schema.org/SoftwareSourceCode">
+  <meta itemprop="name" content="WORLD-OF-METARANG / token-psd" />
+  <meta itemprop="codeRepository" content="https://github.com/WORLD-OF-METARANG/token-psd" />
+  <meta itemprop="programmingLanguage" content="Solidity ^0.8.20 (OpenZeppelin ERC20, ERC20Burnable, Ownable, ReentrancyGuard, SafeERC20, MerkleProof) — zero build/test framework committed" />
+  <meta itemprop="version" content="AUDIT-v2026.12.19-R3" />
+  <meta itemprop="inLanguage" content="en-US" />
 
-https://img.shields.io/badge/Solidity-%5E0.8.20-363636?style=for-the-badge&logo=solidity
-https://img.shields.io/badge/OpenZeppelin-4.9+-4A8CBF?style=for-the-badge&logo=openzeppelin
-https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge
-https://img.shields.io/badge/Tests-Passing-brightgreen?style=for-the-badge
-https://img.shields.io/badge/Gas-Optimized-orange?style=for-the-badge
+![Audit Version](https://raw.githubusercontent.com/WORLD-OF-METARANG/audit-engine/main/badges/org-audit-version.svg) ![40-Repo Readiness](https://raw.githubusercontent.com/WORLD-OF-METARANG/audit-engine/main/badges/org-stability.svg) ![8 Operational Flows](https://raw.githubusercontent.com/WORLD-OF-METARANG/audit-engine/main/badges/org-operational-flows.svg)
 
+**Official Languages (7/7):** [English](https://github.com/WORLD-OF-METARANG/token-psd/blob/main/README.md) · [فارسی](https://github.com/WORLD-OF-METARANG/token-psd/blob/main/docs/i18n/README.fa.md) · [العربية](https://github.com/WORLD-OF-METARANG/token-psd/blob/main/docs/i18n/README.ar.md) · [Русский](https://github.com/WORLD-OF-METARANG/token-psd/blob/main/docs/i18n/README.ru.md) · [简体中文](https://github.com/WORLD-OF-METARANG/token-psd/blob/main/docs/i18n/README.zh.md) · [Türkçe](https://github.com/WORLD-OF-METARANG/token-psd/blob/main/docs/i18n/README.tr.md) · [日本語](https://github.com/WORLD-OF-METARANG/token-psd/blob/main/docs/i18n/README.ja.md)
+> **Governance Role (`blockchain-cryptography` · `REPO-032`):** Constitutional governance token repository for **World of MetaRang** (`REPO-032`, `PSD`), currently containing `4` tracked files with a single `343`-line Solidity monolith (`PSD.sol`) bundling 6 contracts (`ParadiasToken`, `LinearVesting`, `Treasury`, `SimpleDAO`, `MerkleAirdrop`, `ParadiasSupplyChain`). **DO NOT DEPLOY TO MAINNET:** Trail of Bits `sharp-edges` and Solidity forensics uncovered **2 CRITICAL production blockers**: (1) `SEC-PSD-01` — `ParadiasSupplyChain`'s constructor reverts 100% of deployments because `ParadiasToken` mints all `200,000 * 1e18` PSD to `initialOwner` while the constructor tries to approve/transfer from `address(this)` (`0` balance), permanently locks `20,000` PSD (`10%`) inside `SimpleDAO` (no withdrawal function), and traps ownership of all 4 sub-contracts inside `ParadiasSupplyChain` with zero admin proxies; (2) `SEC-PSD-02` — `SimpleDAO.vote()` permits 1-wei Sybil / flash-loan infinite vote multiplication (`balanceOf > 0` -> `forVotes++`, zero `ERC20Votes` snapshot, zero quorum, no-op `executeProposal()`). Additionally, `SEC-PSD-03` (burn-and-remint inflation loop, raw `transferFrom`, single-EOA `Ownable`) and `SEC-PSD-04` (`0` tests, `0` build manifests, missing `LICENSE`, `0%` ABI in `blockchain-abi`) require full rewrite under `MR-PSD-01-CONTRACT-REWRITE`.
+<!-- METARANG-7LANG-HEADER-END -->
 
-📖 Table of Contents
-Overview
-Core Features
-System Architecture
-Smart Contracts
-ParadiasToken (ERC‑20)
-LinearVesting
-Treasury
-SimpleDAO
-MerkleAirdrop
-ParadiasSupplyChain (Orchestrator)
-Token Distribution
-Security & Audits
-Gas Optimization
-Prerequisites
-Installation & Setup
-Using Remix IDE
-Using Hardhat
-Using Foundry
-Testing
-Deployment
-Generating Merkle Proofs for Airdrop
-Contributing
-License
+# `WORLD-OF-METARANG / token-psd` (PSD Governance Token Monolith — Forensic Audit & Critical Remediation Charter)
 
+Constitutional governance token repository for **World of MetaRang** (`REPO-032`, `PSD`), currently containing `4` tracked files with a single `343`-line Solidity monolith (`PSD.sol`) bundling 6 contracts (`ParadiasToken`, `LinearVesting`, `Treasury`, `SimpleDAO`, `MerkleAirdrop`, `ParadiasSupplyChain`). **DO NOT DEPLOY TO MAINNET:** Trail of Bits `sharp-edges` and Solidity forensics uncovered **2 CRITICAL production blockers**: (1) `SEC-PSD-01` — `ParadiasSupplyChain`'s constructor reverts 100% of deployments because `ParadiasToken` mints all `200,000 * 1e18` PSD to `initialOwner` while the constructor tries to approve/transfer from `address(this)` (`0` balance), permanently locks `20,000` PSD (`10%`) inside `SimpleDAO` (no withdrawal function), and traps ownership of all 4 sub-contracts inside `ParadiasSupplyChain` with zero admin proxies; (2) `SEC-PSD-02` — `SimpleDAO.vote()` permits 1-wei Sybil / flash-loan infinite vote multiplication (`balanceOf > 0` -> `forVotes++`, zero `ERC20Votes` snapshot, zero quorum, no-op `executeProposal()`). Additionally, `SEC-PSD-03` (burn-and-remint inflation loop, raw `transferFrom`, single-EOA `Ownable`) and `SEC-PSD-04` (`0` tests, `0` build manifests, missing `LICENSE`, `0%` ABI in `blockchain-abi`) require full rewrite under `MR-PSD-01-CONTRACT-REWRITE`.
 
-🚀 Overview
-Paradias Supply Chain (PSD) is a fully‑featured token ecosystem built on Ethereum. It provides:
+> **Security & Public Repository Notice:** Never commit private keys, mnemonic seed phrases, production RPC keys, `.env` secrets, or unencrypted credentials to public branches, issues, or Pull Requests. Report smart-contract or DeFi vulnerabilities confidentially per `SECURITY.md`.
 
-🔹 A fixed‑supply ERC‑20 token (PSD) with burn capability.
-🔹 Linear vesting for gradual token release.
-🔹 A treasury with whitelisted withdrawal rights.
-🔹 A lightweight DAO for community governance.
-🔹 A Merkle‑tree based airdrop – gas‑efficient and secure.
+---
 
+## 1. Architectural Role & 4D Governance Taxonomy
 
+Constitutional governance token repository for **World of MetaRang** (`REPO-032`, `PSD`), currently containing `4` tracked files with a single `343`-line Solidity monolith (`PSD.sol`) bundling 6 contracts (`ParadiasToken`, `LinearVesting`, `Treasury`, `SimpleDAO`, `MerkleAirdrop`, `ParadiasSupplyChain`). **DO NOT DEPLOY TO MAINNET:** Trail of Bits `sharp-edges` and Solidity forensics uncovered **2 CRITICAL production blockers**: (1) `SEC-PSD-01` — `ParadiasSupplyChain`'s constructor reverts 100% of deployments because `ParadiasToken` mints all `200,000 * 1e18` PSD to `initialOwner` while the constructor tries to approve/transfer from `address(this)` (`0` balance), permanently locks `20,000` PSD (`10%`) inside `SimpleDAO` (no withdrawal function), and traps ownership of all 4 sub-contracts inside `ParadiasSupplyChain` with zero admin proxies; (2) `SEC-PSD-02` — `SimpleDAO.vote()` permits 1-wei Sybil / flash-loan infinite vote multiplication (`balanceOf > 0` -> `forVotes++`, zero `ERC20Votes` snapshot, zero quorum, no-op `executeProposal()`). Additionally, `SEC-PSD-03` (burn-and-remint inflation loop, raw `transferFrom`, single-EOA `Ownable`) and `SEC-PSD-04` (`0` tests, `0` build manifests, missing `LICENSE`, `0%` ABI in `blockchain-abi`) require full rewrite under `MR-PSD-01-CONTRACT-REWRITE`.
 
-✨ Core Features
-Feature	Description
-Fixed Supply	200,000 PSD (18 decimals) – no inflation beyond MAX_SUPPLY.
-Burnable	Holders can burn their own tokens.
-Linear Vesting	Release tokens linearly over a custom duration (e.g., 1 year).
-Treasury	Secure vault with whitelist‑based withdrawals; deposits are open.
-DAO	Proposal creation, one‑vote‑per‑address (token‑weighted), and execution after voting period.
-Merkle Airdrop	Claim tokens using off‑chain generated Merkle proofs – no on‑chain list, low gas.
-Ownable	All sensitive functions are restricted to the contract owner.
-Reentrancy Guard	All critical functions are protected against reentrancy attacks.
-SafeERC20	All token transfers use OpenZeppelin’s safe wrapper.
+| Governance Dimension | Verified Ground-Truth Value | Canonical Reference |
+| :--- | :--- | :--- |
+| **Repository ID & Package** | `REPO-032` · `WORLD-OF-METARANG/token-psd` · `Metaverse-Rang-PSD-Governance-Token` (v`0.1.0-pre-audit`) | `audit-engine/catalog/index-40-repos.json` |
+| **Dimension 1 — Science Branch** | `blockchain-cryptography` (Web3, Tokenomics, DeFi & Arbitrum ABI) | `audit-engine/catalog/index-40-repos.json` |
+| **Dimension 2 — Execution Plane** | OnChain-Web3-Arbitrum (`arbitrum-one-smart-contract`) | `repo-topology/topology/repos.json` |
+| **Dimension 3 — Criticality Tier** | `Tier-0-Constitutional` | `executive-specs/architecture/org-40-taxonomy.json` |
+| **Dimension 4 — Audit Version & Readiness** | `AUDIT-v2026.12.19-R3` · **`92% (catalog baseline · CRITICAL deployment block)`** | `audit-engine` Forensic Vault |
+| **Baseline Commit SHA (`origin/main`)** | `fcaa2d76257dcd3ef244aad5ebcc7a37c1324963` | `git rev-parse origin/main` |
+| **Codebase Footprint** | `4` tracked files · `1` monolithic `.sol` file (`PSD.sol`, `343` LOC, `6` contracts) · `0` test files (`0` tests) · `0` LICENSE file · `24` indexed symbols | Direct AST & Git scan of `origin/main` |
+| **Web3 & ABI Audit Posture** | `CRITICAL_UNDEPLOYABLE_DO_NOT_DEPLOY` · `2` CRITICAL blockers (`SEC-PSD-01`, `SEC-PSD-02`) · `0%` ABI parity | `audit-engine` Stage `stage8a-web3` |
+| **License & Ownership** | `MISSING_LICENSE_FILE` (`PSD.sol:1` declares `MIT`, `README.md` cites `MIT`, org target `AGPL-3.0-only`) · CODEOWNER `@hosseinqadiri` | `LICENSE`, `.github/CODEOWNERS` |
+| **Atomic-Lock Peers** | `blockchain-abi`, `dao-governance`, `shared-contracts`, `shared-sdk`, `ci-actions` | Cross-repo dependency mesh |
+| **Primary Domains & Bale Group** | `metarang.com`, `arbiscan.io (Arbitrum One 42161)` · `repo:token-psd` (`team_chat_id: 4577890990`) | `github-bale-router/kv-seed.json` |
 
+---
 
-🧱 System Architecture
-The system consists of six contracts:
-1. ParadiasToken – the ERC‑20 token itself.
-2. LinearVesting – manages locked tokens with linear release.
-3. Treasury – holds and distributes funds securely.
-4. SimpleDAO – enables on‑chain proposal voting.
-5. MerkleAirdrop – distributes tokens to a predefined list via Merkle proofs.
-6. ParadiasSupplyChain – a factory that deploys all modules and initialises them with the predefined allocation.
+## 2. Cross-Repository Architecture & Arbitrum One (`42161`) Topology
 
+### 2.1 Cross-Repository Dependency & Blast-Radius Flowchart
 
- 📄 Smart Contracts
-1. ParadiasToken (ERC‑20)
-Name: Paradias Supply Chain
-Symbol: PSD
-Decimals: 18
-Max Supply: 200_000 * 10**18
-Extends: ERC20Burnable, Ownable
-Mint function: Only owner can mint, but never exceeds MAX_SUPPLY.
+```mermaid
+flowchart LR
+    ORCH["ParadiasSupplyChain Orchestrator [SEC-PSD-01: 100% REVERT]"] -->|"mint 200K PSD to initialOwner"| TOK["ParadiasToken (ERC20 + Burnable + Ownable) [SEC-PSD-03]"]
+    ORCH -.->|"50% (100K) transferFrom(0 balance) -> REVERT"| VEST["LinearVesting (raw transferFrom)"]
+    ORCH -.->|"30% (60K) transfer(0 balance) -> REVERT"| TR["Treasury (single-EOA whitelist)"]
+    ORCH -.->|"10% (20K) permanently trapped (no withdraw!)"| DAO["SimpleDAO [SEC-PSD-02: 1-wei Sybil + No-Op]"]
+    ORCH -.->|"10% (20K) single-hash Merkle"| AIR["MerkleAirdrop (un-timelocked root update)"]
+    TOK -.->|"0% ABI Registered [SEC-PSD-04]"| ABI["blockchain-abi / shared-contracts / dao-governance"]
+```
 
-2. LinearVesting
-Locks a fixed amount of tokens and releases them linearly over a set duration.
-Key functions:
-releasableAmount() – calculates how many tokens are claimable now.
-release() – transfers the claimable amount to the beneficiary (non‑reentrant).
-State: startTime, duration, totalAmount, releasedAmount.
+### 2.2 On-Chain Execution, Custody & ABI Verification Sequence
 
-3. Treasury
-A secure vault for storing PSD tokens.
-Deposits are open to anyone.
-Withdrawals are restricted to addresses on a whitelist (managed by owner).
-Uses SafeERC20 and ReentrancyGuard
+```mermaid
+sequenceDiagram
+    participant Dev as Deployer
+    participant Orch as ParadiasSupplyChain
+    participant Tok as ParadiasToken
+    participant Vest as LinearVesting
+    participant DAO as SimpleDAO
+    Dev->>Orch: new ParadiasSupplyChain(initialOwner, ...)
+    Orch->>Tok: new ParadiasToken(initialOwner) [mints 200K to initialOwner]
+    Orch->>Tok: approve(address(Orch), 100K) [Orch balance = 0!]
+    Orch->>Vest: new LinearVesting(...) -> token.transferFrom(Orch, Vest, 100K)
+    Vest-->>Orch: REVERT (ERC20InsufficientAllowance & ERC20InsufficientBalance)
+    Note over DAO: Even if deployed standalone: 1 wei relayed across N EOAs = N votes (SEC-PSD-02)
+```
 
-4. SimpleDAO
-A minimal DAO where each address with a positive token balance gets one vote per proposal.
-Lifecycle: Proposal creation → voting period → execution (if forVotes > againstVotes).
-Only the owner can create and execute proposals (execution can be delegated to a timelock in future upgrades).
+---
 
-5. MerkleAirdrop
-Distributes tokens to a list of addresses without storing the list on‑chain.
-Claim: Users provide a Merkle proof (generated off‑chain) that proves their inclusion.
-Each address can claim only once.
-Owner can update the Merkle root.
+## 3. Codebase Anatomy & Complete Exported Symbols Matrix
 
+### 3.1 Verified Repository Directory Layout
 
-6. ParadiasSupplyChain (Orchestrator)
-Deploys all five modules in a single transaction.
-Allocates the 200,000 PSD according to the predefined distribution (see below).
-Emits a ContractsDeployed event with all contract addresses.
+```text
+token-psd/
+├── .github/
+│   ├── CODEOWNERS                      # Canonical @hosseinqadiri ownership
+│   └── workflows/metarang-core.yml     # ci-actions@v2 caller (ai-spec-gate.needs drift -> SEC-PSD-04)
+├── PSD.sol                             # 343-LOC monolith (6 contracts: ParadiasToken, LinearVesting, Treasury, SimpleDAO, MerkleAirdrop, ParadiasSupplyChain)
+├── README.md                           # 7-language synchronized documentation
+└── [MISSING] LICENSE, foundry.toml, package.json, test/  # Tracked in SEC-PSD-04 & MR-PSD-01/02
+```
 
+### 3.2 Complete Exported Contracts, Functions & Symbols (AST Ground-Truth)
 
+Full `24`-entry AST symbol snapshot archived in `WORLD-OF-METARANG/code-graph/snapshots/repos/token-psd.symbols.json`:
 
-📊 Token Distribution
-Allocation	Percentage	Amount (PSD)
-Linear Vesting	50%	100,000
-Treasury	30%	60,000
-DAO	10%	20,000
-Merkle Airdrop	10%	20,000
-TOTAL	100%	200,000
+| Symbol / Contract / Artifact | Kind | Source File & Line |
+| :--- | :--- | :--- |
+| `ParadiasToken` | `contract` | `PSD.sol:14` |
+| `ParadiasToken.MAX_SUPPLY` | `constant` | `PSD.sol:15` |
+| `ParadiasToken.mint` | `function` | `PSD.sol:25` |
+| `LinearVesting` | `contract` | `PSD.sol:32` |
+| `LinearVesting.releasableAmount` | `function` | `PSD.sol:66` |
+| `LinearVesting.release` | `function` | `PSD.sol:77` |
+| `LinearVesting.getVestingInfo` | `function` | `PSD.sol:86` |
+| `Treasury` | `contract` | `PSD.sol:99` |
+| `Treasury.deposit` | `function` | `PSD.sol:119` |
+| `Treasury.withdraw` | `function` | `PSD.sol:125` |
+| `Treasury.setWhitelist` | `function` | `PSD.sol:133` |
+| `Treasury.getBalance` | `function` | `PSD.sol:138` |
+| `SimpleDAO` | `contract` | `PSD.sol:145` |
+| `SimpleDAO.createProposal` | `function` | `PSD.sol:171` |
+| `SimpleDAO.vote` | `function` | `PSD.sol:181` |
+| `SimpleDAO.executeProposal` | `function` | `PSD.sol:197` |
+| `SimpleDAO.getProposal` | `function` | `PSD.sol:206` |
+| `MerkleAirdrop` | `contract` | `PSD.sol:220` |
+| `MerkleAirdrop.updateMerkleRoot` | `function` | `PSD.sol:235` |
+| `MerkleAirdrop.claim` | `function` | `PSD.sol:241` |
+| `MerkleAirdrop.getClaimableAmount` | `function` | `PSD.sol:254` |
+| `ParadiasSupplyChain` | `contract` | `PSD.sol:265` |
+| `ParadiasSupplyChain.getSystemInfo` | `function` | `PSD.sol:328` |
+| `MetaRang Unified Governance & CI` | `workflow` | `.github/workflows/metarang-core.yml:5` |
 
+---
 
-🔒 Security & Audits
-This project follows industry‑best practices:
+## 4. Contracts, Tokenomics & 3-Way ABI Parity Verification
 
-OpenZeppelin Libraries – all modules use battle‑tested, audited contracts.
-ReentrancyGuard – applied on release(), withdraw(), deposit(), and claim().
-SafeERC20 – prevents unexpected failures when transferring tokens.
-Merkle Proofs – no on‑chain enumeration, reduces attack surface.
-Input Validation – zero‑address checks, amount > 0, timestamp checks.
-Ownable – sensitive functions are owner‑only.
-Burnable – holders can burn, but total supply can never exceed the cap.
+### 4.1 Cross-Repository Contract, Tokenomics & ABI Parity Matrix
 
+| Contract / Peer Surface | Interface / Specification | Audit Verification Status (`AUDIT-v2026.12.19-R3`) |
+| :--- | :--- | :--- |
+| `ParadiasSupplyChain` (`PSD.sol:265-343`) | Single-tx factory allocating `50%` Vesting / `30%` Treasury / `10%` DAO / `10%` Airdrop | CRITICAL (`SEC-PSD-01`: 100% constructor revert, `20,000` PSD trapped in DAO, all 4 child owners locked) |
+| `SimpleDAO` (`PSD.sol:145-216`) | Governance voting & proposal execution | CRITICAL (`SEC-PSD-02`: 1-wei Sybil / flash-loan infinite vote attack, 0 quorum, no-op `executeProposal()`) |
+| `ParadiasToken` (`PSD.sol:14-29`) | Fixed `200,000 * 1e18` PSD governance token (18 decimals) | HIGH (`SEC-PSD-03`: burn-and-remint inflation by single EOA `owner`; misspelled `'Paradias Supply Chain'`; not Soulbound) |
+| `LinearVesting` / `Treasury` / `MerkleAirdrop` | Vesting, whitelisted vault, Merkle claim | HIGH (`SEC-PSD-03`: raw `transferFrom`, missing zero-address checks, single-hash leaf, instant root overwrite) |
+| `blockchain-abi` & `shared-contracts` | Arbitrum One (`42161`) ABI registry | ABSENT (`0%` — zero PSD contracts registered in `blockchain-abi`, `shared-contracts`, or `shared-sdk`) |
+| `dao-governance` (`REPO-037`) | MetaRang DAO Governor / Timelock peer | DISCONNECTED (`SimpleDAO` stub has zero integration with `dao-governance`) |
 
+### 4.2 Canonical Integration, Verification & ABI Usage Snippet
 
-⛽ Gas Optimization
-The contracts are carefully optimised to minimise gas costs:
+```solidity
+// Forensic Proof of SEC-PSD-01 (PSD.sol:288-299) — Deterministic Constructor Revert:
+// Line 288: token = new ParadiasToken(initialOwner);        // Mints 200,000 PSD to initialOwner (Orch balance = 0)
+// Line 292: token.approve(address(this), vestingAmount);    // Approves Orch to spend Orch's 0 balance
+// Line 293: vesting = new LinearVesting(..., vestingAmount);// Calls token.transferFrom(Orch, Vesting, 100,000 PSD) -> REVERT!
 
-Technique	Applied In
-immutable for token, beneficiary, startTime, duration, totalAmount	Vesting, Treasury, Airdrop
-No loops – all operations are O(1)	All contracts
-calldata instead of memory for external function parameters	All public/external functions
-Merkle Tree – stores only 1 bytes32 root instead of a full list	Airdrop
-view / pure functions where possible	All getters
-Minimal storage writes	All contracts
+// Required P0 Remediation Architecture (MR-PSD-01-CONTRACT-REWRITE):
+// 1. Replace single-EOA Ownable + SimpleDAO with ERC20Votes + TimelockController / OpenZeppelin Governor.
+// 2. Remove mint() after constructor cap minting so burned supply stays permanently deflated.
+// 3. Mint allocation inside factory to address(this) BEFORE safeTransfer / SafeERC20 funding, then hand ownership to Safe/Timelock.
+```
 
+---
 
+## 5. Exact Install, Sync, Build & Local Verification Commands
 
-🧰 Prerequisites
-Node.js ≥ 16.x (if using Hardhat/Foundry)
-Foundry or Hardhat (for testing and deployment)
-Remix IDE (for quick prototyping)
-MetaMask or any Ethereum wallet
-Infura / Alchemy endpoint (for mainnet/testnet deployment)
+```bash
+# 1. Inspect monolithic contract inventory & line count
+wc -l PSD.sol && grep -n "^contract " PSD.sol
 
+# 2. Verify repository file inventory (4 tracked files on origin/main, 0 tests, 0 LICENSE)
+git ls-files
 
+# 3. After MR-PSD-01-CONTRACT-REWRITE scaffolds Foundry + modular src/ contracts:
+# forge build --sizes && forge test -vvv && slither src/ --fail-high
+```
 
-🛠 Installation & Setup
-Using Remix IDE
-Go to Remix IDE.
-Create a new file ParadiasSupplyChain.sol and paste the entire contract code.
-In the Solidity Compiler tab:
-Set compiler version to 0.8.20.
-Enable Optimization with 200 runs.
-Switch to the Deploy & Run tab.
-Choose Injected Provider (MetaMask) or Remix VM.
-Deploy the ParadiasSupplyChain contract with the required constructor parameters.
+---
 
+## 6. Environment, Network (`42161`) & Security Configuration Matrix
 
+| Config Key / Parameter | Scope / Network Plane | Operational Role & Security Boundary |
+| :--- | :--- | :--- |
+| `MAX_SUPPLY` | `PSD.sol:15` (`200_000 * 1e18`) | 18-decimal cap; compromised by `mint()` re-minting burned tokens (`SEC-PSD-03`). |
+| `Allocations` | `PSD.sol:291-315` (`50/30/10/10%`) | `100K` Vesting, `60K` Treasury, `20K` DAO (permanently trapped!), `20K` Airdrop. |
+| `Build / RPC Config` | ABSENT (`SEC-PSD-04`) | No `foundry.toml`, `hardhat.config.js`, `.env.example`, or Arbitrum One (`42161`) configuration exists yet. |
+| `LICENSE` | MISSING (`SEC-PSD-04`) | Must add `AGPL-3.0-only` `LICENSE` aligned with `WORLD-OF-METARANG` constitutional standard. |
 
-🤝 Contributing
-We welcome contributions! Please follow these steps:
-Fork the repository.
-Create a new branch (git checkout -b feature/your-feature).
-Commit your changes (git commit -am 'Add some feature').
-Push to the branch (git push origin feature/your-feature).
-Open a Pull Request.
-Please ensure:
-All tests pass.
-New features include tests.
-Code follows Solidity style guidelines (e.g., NatSpec comments).
+---
 
+## 7. Zero-Override 4-Gate `ci-actions@v2` Governance & Active Audit Findings
 
-📄 License
-This project is licensed under the MIT License – see the LICENSE file for details.
+### 7.1 Four Mandatory Zero-Override CI/CD Hard Gates
 
-🙏 Acknowledgements
-OpenZeppelin – for secure and standard smart contract libraries.
-MerkleTreeJS – for off‑chain Merkle proof generation.
-Foundry & Hardhat – for development and testing frameworks.
+| Hard Gate | Reusable Workflow (`ci-actions@v2`) | Deterministic Enforcement Scope |
+| :--- | :--- | :--- |
+| Gate 1: `governance` | `reusable-pr-governance.yml@v2` | Validates Conventional Commit PR title, `Signed-off-by` DCO footer, `Citizen-ID` (`HM-\d{4,10}`), `Task-UID`, and `Closes WORLD-OF-METARANG/<repo>#<num>` linkage. |
+| Gate 2: `auto-ci` + `domain-pr-gates` | `reusable-auto-ci.yml@v2` & `reusable-domain-pr-gates.yml@v2` | Executes stack detection, Foundry/Solidity/Node/JSON verification, ABI schema checks, and strict LF line-ending validation. |
+| Gate 3: `security-gate` | `reusable-security-gate.yml@v2` | Runs Gitleaks secret scanning, Semgrep SAST, Trivy dependency/CVE scanning, 40-char Action SHA pinning enforcement, and AI Red-Team audit under Zero-Override policy. |
+| Gate 4: `ai-spec-gate` | `reusable-ai-spec-gate.yml@v2` | Audits line-by-line PR diff compliance against the linked `task-hub` mandatory specification and bilingual `docs/tasks/<TASK-UID>/README.md` handoff deliverable. |
 
+### 7.2 Active Smart-Contract, `sharp-edges`, `insecure-defaults` & CI Watchlist (`AUDIT-v2026.12.19-R3`)
 
-📬 Contact & Support
-For questions, bug reports, or feature requests, please open an issue or reach out to the maintainers.
+| Finding ID | Severity | File:Line Anchor & Commit Attribution | Verified Forensic Evidence & Impact |
+| :--- | :---: | :--- | :--- |
+| `SEC-PSD-01` | **CRITICAL** | `PSD.sol:280-325` (`18da8dfd | 2026-07-25 | Parsa.Rad | Update and rename PSD.sol.txt to PSD.sol`) | **100% un-deployable `ParadiasSupplyChain` constructor, permanently locked `20,000` PSD DAO allocation & child-contract ownership lockout** — `ParadiasSupplyChain` constructor deploys `new ParadiasToken(initialOwner)` (minting all `200,000 * 1e18` PSD to `initialOwner`), then calls `token.approve(address(this), vestingAmount)`, `new LinearVesting(...)` (which calls `transferFrom(msg.sender, ...)` from `ParadiasSupplyChain` with `0` balance and `0` allowance — guaranteed revert!), and `token.transfer(...)` from `address(this)`. Furthermore, `token.transfer(address(dao), daoAmount)` permanently traps `20,000` PSD (`10%`) inside `SimpleDAO` (no withdrawal function exists), and all 4 sub-contracts assign `Ownable(msg.sender)` to `ParadiasSupplyChain`, which has zero admin proxy functions — permanently bricking `Treasury.setWhitelist`, `SimpleDAO.createProposal`, and `MerkleAirdrop.updateMerkleRoot`. |
+| `SEC-PSD-02` | **CRITICAL** | `PSD.sol:145-216` (`18da8dfd | 2026-07-25 | Parsa.Rad | Update and rename PSD.sol.txt to PSD.sol`) | **`SimpleDAO` 1-wei Sybil / flash-loan infinite vote multiplication, missing `proposalId` check, zero quorum & no-op execution** — `SimpleDAO.vote()` checks only `token.balanceOf(msg.sender) > 0` (line 186) and increments `p.forVotes++` / `p.againstVotes++` without `ERC20Votes` historical snapshots, token locking, or `proposalId` bounds validation. An attacker with `1 wei` of PSD can relay it across arbitrary newly created addresses in a single transaction to fabricate unlimited votes. `executeProposal()` enforces zero quorum and performs no on-chain state execution beyond `p.executed = true`. |
+| `SEC-PSD-03` | **HIGH** | `PSD.sol:14-29, 62, 109-136, 220-261` (`18da8dfd | 2026-07-25 | Parsa.Rad | Update and rename PSD.sol.txt to PSD.sol`) | **Burn-and-remint inflation loop, raw `transferFrom`, single-EOA `Ownable` custody & single-hash `MerkleAirdrop` root overwrite** — `ParadiasToken` mints `100%` of `MAX_SUPPLY` in constructor yet exposes `mint()` checking `totalSupply() + amount <= MAX_SUPPLY`, allowing the single EOA `owner` to re-mint tokens whenever holders call `burn()` (`ERC20Burnable`). `LinearVesting` constructor (line 62) uses raw `transferFrom` instead of `safeTransferFrom`; `Treasury` (line 109) and `MerkleAirdrop` (line 230) lack `_token != address(0)` checks; `MerkleAirdrop` uses single-hash `keccak256(abi.encodePacked(msg.sender, amount))` without `chainid`/`address(this)` domain separation and permits instant un-timelocked `updateMerkleRoot()`. |
+| `SEC-PSD-04` | **HIGH** | `PSD.sol:1,18; README.md:6,182; .github/workflows/metarang-core.yml:34` (`18da8dfd | 2026-07-25 | Parsa.Rad; 886bf5c9 | 2026-07-28 | Parsa.Rad; fcaa2d76 | 2026-12-17 | hosseinqadiri`) | **Zero test suite, zero build/dependency manifest, missing `LICENSE`, misspelled token name, zero ABI registration & CI queue violation** — Repository contains only 4 tracked files with `0` unit tests (contradicting fake `Tests-Passing` badge in `README.md:6`), no `foundry.toml` or `package.json`, no `LICENSE` file (contradicting `README.md:182` and org `AGPL-3.0-only` standard), misspelled `'Paradias Supply Chain'` ERC-20 name, zero ABI entry in `blockchain-abi`, and `metarang-core.yml:34` setting `ai-spec-gate.needs: [governance]` instead of `[governance, security-gate]`. |
+
+---
+
+## 8. `task-hub` Issue-First Workflow, XP Attribution & 5 Governance Vaults
+
+Every smart-contract, DeFi script, ABI, or documentation change across the 40-repository **World of MetaRang** ecosystem follows a strict single-point-of-entry lifecycle governed by `WORLD-OF-METARANG/task-hub`. Direct pushes to `main` are strictly forbidden. Contributors resolve an approved `Task-UID` under `task-hub`, attach the target repository sub-issue via GitHub's native Sub-Issues API before pushing any branch, sign every commit with DCO (`git commit -s`), document deliverables in bilingual `docs/tasks/<TASK-UID>/README.md`, and open a Pull Request using the 4-section bilingual XP Ledger template. Upon squash-merge, `task-hub` computes verified engineering XP, updates the contributor's verifiable international open-source resume, and broadcasts a signed 11-field receipt to the repository's Bale working group.
+
+**Synchronized 5-Vault Governance Archive (`AUDIT-v2026.12.19-R3` · `37/40` Coverage):**
+- **Vault 1 (`audit-engine`):** `catalog/blockchain-cryptography/token-psd/FORENSIC_DOSSIER.md` & `technical-analysis.json` (`v2.3.0`)
+- **Vault 2 (`code-graph`):** `snapshots/repos/token-psd.symbols.json` (`24` entries)
+- **Vault 3 (`repo-topology`):** `topology/agents-guides/token-psd.GEMINI.md` (mirrored to root `GEMINI.md`)
+- **Vault 4 (`executive-specs`):** `architecture/dossiers/blockchain-cryptography/token-psd-charter.md`
+- **Vault 5 (`metarang-media`):** `geo-dossiers/token-psd.md` (`Schema.org/SoftwareSourceCode`)
+
+</div>
